@@ -5,7 +5,7 @@ Tested up to: 6.6
 Requires PHP: 7.4
 WC requires at least: 7.0
 WC tested up to: 9.3
-Stable tag: 0.8.4
+Stable tag: 0.8.5
 License: GPLv2 or later
 
 Post-purchase members area for online classes, built on WooCommerce.
@@ -32,6 +32,11 @@ See SETUP.md in the plugin folder.
 4. Configure under Classes > Settings.
 
 == Changelog ==
+
+= 0.8.5 =
+* Fixed: a scheduled freebie was published but didn't show in the `[ch_freebies]` grid until
+  the cache was cleared by hand. Publishing, editing or removing a freebie now clears the
+  WP Rocket, Kinsta and Elementor caches.
 
 = 0.8.4 =
 * Class files now also appear in WooCommerce's own My Account → Downloads list (one row

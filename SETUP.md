@@ -236,6 +236,7 @@ Options: `[ch_freebies columns="4" count="12" orderby="date" order="DESC" ids="1
 **Things to know**
 
 - **The `freebie` post type must exist on the site.** The shortcode reads post type `freebie` (change it with the `ch_freebie_post_type` filter). If it isn't registered, editors see a short message where the grid would be; visitors see nothing.
+- **Scheduling.** You can schedule freebies with WordPress's own scheduler. When one publishes (or you edit or remove one), the plugin clears the site cache so the grid updates without you doing anything.
 - **Protecting the file.** The Download button points at `/?ch_freebie=ID`, which checks that the visitor is logged in before sending the file, and the original file's URL is never written into the page. The preview is the "medium_large" (768px) size (change with `ch_freebie_preview_size`). Two limits: if an image is no bigger than that, the preview *is* the original; and the file itself still sits in the Media Library, so anyone who knows or guesses its direct URL (for example by changing the number in a filename like `…FREEBIES-12.jpeg`) can open it without logging in. To use a different file for a freebie, filter `ch_freebie_attachment_id`.
 - **Spam protection.** Sign-up has a hidden honeypot field and allows 8 attempts per visitor per 15 minutes; log-in locks out after 10 failed tries. The popup fetches a fresh security token each time it opens, so Kinsta's page cache can't serve an expired one.
 - **Newsletter sign-up** isn't included. Accounts are created in WooCommerce only. If the client wants these emails added to Mailchimp, Klaviyo or similar, hook the `ch_freebie_downloaded` action (it passes the user ID and the freebie) or tell me which service.
@@ -315,6 +316,7 @@ Options: `[ch_class_files label="Get the files"]`. Use `class_id="123"` to point
 | `ch_class_files_repeater` / `ch_class_files_subfield` | filter | ACF repeater and file field names holding a product's class files (default `downloadable_files` / `class_file`) |
 | `ch_class_thumbnail` | filter | The image shown on a class card (class image, else its product's) |
 | `ch_class_files` | filter | The list of files offered for a class |
+| `ch_freebies_cache_purged` | action | After caches are cleared because a freebie changed |
 | `ch_account_downloads` | filter | Class files added to My Account → Downloads (WooCommerce's downloads format) |
 | `ch_class_file_downloaded` / `ch_class_zip_downloaded` | action | After a class file / the zip is sent (user ID, class ID, and for a file the attachment ID) |
 | `ch_freebie_post_type` | filter | The post type `[ch_freebies]` lists (default `freebie`) |

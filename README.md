@@ -5,7 +5,7 @@
 | | |
 | --- | --- |
 | Type | Site-specific (Scrapping Clearly) |
-| Version | 0.8.4 (`CH_VERSION` + plugin header + `readme.txt` stable tag) |
+| Version | 0.8.5 (`CH_VERSION` + plugin header + `readme.txt` stable tag) |
 | Main file | `creative-hub.php` |
 | Text domain | `creative-hub` |
 | Prefix | `CH_` (classes, constants), `ch_` (functions, options, hooks, shortcodes, query vars), `_ch_` (meta), `ch-` (handles, CSS) |
@@ -168,6 +168,7 @@ The full list (about 30 filters and actions) is in [SETUP.md → Developer hooks
 - **Retreat balances were built from the deposits plugin's published data structure**, not a live order. Check figures on a real deposit booking after updating that plugin; `ch_retreat_payment_summary` is the one place to fix them.
 - **Media Library files are still public.** Downloads are gated, but anyone who knows or guesses a direct upload URL can open it.
 - **Class files are injected into WooCommerce's downloads list** through `woocommerce_customer_available_downloads` (so My Account → Downloads and `[ch_my_downloads]` both show them). Entries have no order (`order_id` 0), unlimited downloads and no expiry; anything else reading that list sees them too.
+- **Freebie changes purge the whole page cache** (WP Rocket, Kinsta, Elementor element cache) via `transition_post_status`, because the grid can be on any page. Hook `ch_freebies_cache_purged` to clear anything else.
 - **The `freebie` post type isn't registered here.** If it's missing, `[ch_freebies]` shows editors a notice and visitors nothing.
 - **Block-based My Account** isn't supported for the Dashboard hub. Use `[creative_hub]` on a page instead.
 - **Kinsta caching.** The Access page uses `?ch_class=`. If buy links look stale, exclude that page from cache. After CSS/JS changes, clear WP Rocket and Kinsta caches.
@@ -183,4 +184,4 @@ The full list (about 30 filters and actions) is in [SETUP.md → Developer hooks
 
 ## Changelog
 
-See [readme.txt](readme.txt). Latest: **0.8.4**, class files also appear in My Account → Downloads.
+See [readme.txt](readme.txt). Latest: **0.8.5**, scheduled freebies now clear the page cache when they publish.

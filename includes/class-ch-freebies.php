@@ -30,10 +30,53 @@ class CH_Freebies {
 
 		add_action( 'template_redirect', array( __CLASS__, 'maybe_download' ), 1 );
 
+		add_action( 'transition_post_status', array( __CLASS__, 'queue_cache_purge' ), 10, 3 );
+
 		foreach ( array( 'state', 'register', 'login' ) as $action ) {
 			add_action( 'wp_ajax_nopriv_ch_freebie_' . $action, array( __CLASS__, 'ajax_' . $action ) );
 			add_action( 'wp_ajax_ch_freebie_' . $action, array( __CLASS__, 'ajax_' . $action ) );
 		}
+	}
+
+	/* --------------------------------------------------------------------- */
+	/* Page cache                                                             */
+	/* --------------------------------------------------------------------- */
+
+	/**
+	 * The grid sits on a cached page, which a scheduled publish doesn't clear. Purge whenever a
+	 * freebie is published, edited or taken down.
+	 *
+	 * @param string  $new_status New post status.
+	 * @param string  $old_status Previous post status.
+	 * @param WP_Post $post       Post being saved.
+	 */
+	public static function queue_cache_purge( string $new_status, string $old_status, $post ): void {
+		if ( self::post_type() !== $post->post_type || ( 'publish' !== $new_status && 'publish' !== $old_status ) ) {
+			return;
+		}
+
+		// At shutdown, so the featured image is saved first and a batch of posts purges only once.
+		add_action( 'shutdown', array( __CLASS__, 'purge_page_cache' ) );
+	}
+
+	public static function purge_page_cache(): void {
+		// Elementor can keep its own copy of a widget's output.
+		delete_post_meta_by_key( '_elementor_element_cache' );
+
+		// WP Rocket first, so Kinsta doesn't re-cache a stale copy from it.
+		if ( function_exists( 'rocket_clean_domain' ) ) {
+			rocket_clean_domain();
+		}
+
+		global $kinsta_cache;
+		if ( isset( $kinsta_cache->kinsta_cache_purge ) && is_callable( array( $kinsta_cache->kinsta_cache_purge, 'purge_complete_caches' ) ) ) {
+			$kinsta_cache->kinsta_cache_purge->purge_complete_caches();
+		}
+
+		/**
+		 * Fires after caches are cleared for a freebie change (for any other cache layer).
+		 */
+		do_action( 'ch_freebies_cache_purged' );
 	}
 
 	/* --------------------------------------------------------------------- */
